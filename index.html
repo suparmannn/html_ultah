@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Happy Birthday My Love ❤️</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;600&display=swap');
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #1A0D2F, #30195A, #280E53, #15082D);
+            background-size: 400% 400%;
+            animation: gradientBG 20s ease infinite;
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* --- BACKGROUND STARS --- */
+        .stars {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            background-image: 
+                radial-gradient(2px 2px at 20px 30px, #eee, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 80px 70px, #fff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 150px 100px, #ddd, rgba(0,0,0,0));
+            background-size: 200px 200px;
+            animation: moveStars 100s linear infinite;
+            z-index: 0;
+        }
+        .stars:nth-child(2) { background-size: 300px 300px; animation-duration: 150s; opacity: 0.6; }
+
+        /* --- SCENE WRAPPER --- */
+        .scene-wrapper {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        /* --- KUCING (Muncul Duluan - Step 1) --- */
+        .cat-container {
+            position: absolute;
+            bottom: -20px; 
+            right: -80px;  
+            width: 120px;
+            z-index: 25;
+            
+            /* Initial State: Sembunyi di bawah */
+            opacity: 0;
+            transform: translateY(50px);
+            
+            /* Animasi Muncul: Delay 0.5 detik */
+            animation: catEntrance 1s ease forwards 0.5s;
+            pointer-events: none;
+        }
+
+        .cat-image {
+            width: 100%;
+            height: auto;
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.5));
+            /* Animasi ngambang setelah muncul */
+            animation: floatCat 3s ease-in-out infinite 1.5s; 
+        }
+
+        /* --- BUBBLE CHAT (Muncul Kedua - Step 2) --- */
+        .chat-bubble {
+            position: absolute;
+            top: -40px;
+            right: -10px;
+            background: white;
+            padding: 8px 12px;
+            border-radius: 15px 15px 0 15px;
+            font-size: 0.75rem;
+            color: #333;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            white-space: nowrap;
+            
+            /* Initial State: Sembunyi */
+            opacity: 0;
+            transform: scale(0.5);
+
+            /* Animasi Muncul: Delay 2 detik (setelah kucing selesai) */
+            animation: bubbleEntrance 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards 2.0s;
+        }
+
+        /* --- KADO & TEKS (Muncul Terakhir - Step 3) --- */
+        .gift-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 20;
+            
+            /* Initial State: Sembunyi & Kecil */
+            opacity: 0;
+            transform: scale(0);
+
+            /* Animasi Muncul: Delay 3.5 detik (Terakhir) */
+            animation: giftEntrance 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards 3.5s;
+        }
+        
+        .gift-container:active { transform: scale(0.98) !important; } /* Override scale animasi */
+
+        .gift-image {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 0 20px rgba(255, 105, 180, 0.4));
+        }
+
+        .hidden { display: none !important; }
+        .visible { display: block !important; }
+
+        .click-text {
+            position: absolute;
+            bottom: -40px;
+            color: #fff;
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            background: rgba(0,0,0,0.3);
+            padding: 5px 15px;
+            border-radius: 20px;
+            animation: pulse 1.5s infinite; /* Pulse jalan terus setelah muncul */
+            white-space: nowrap;
+        }
+
+        /* --- KARTU AKHIR (Posisi Fixed Tengah) --- */
+        .card {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 85%;
+            max-width: 320px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            padding: 30px;
+            border-radius: 30px;
+            text-align: center;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.6);
+            z-index: 999;
+        }
+
+        .photo-area {
+            width: 140px;
+            height: 140px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            padding: 4px;
+            background: white;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        
+        .photo-area img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        .card h1 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.5rem;
+            color: #fff;
+            margin: 10px 0;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+        
+        .card p {
+            color: #f0f0f0;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+        }
+
+        /* --- DEFINISI ANIMASI --- */
+        @keyframes gradientBG { 0% {background-position: 0% 50%} 50% {background-position: 100% 50%} 100% {background-position: 0% 50%} }
+        @keyframes moveStars { from { background-position: 0 0; } to { background-position: 1000px 500px; } }
+        
+        /* 1. Kucing Masuk */
+        @keyframes catEntrance { 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+        /* 2. Bubble Masuk */
+        @keyframes bubbleEntrance { 
+            to { opacity: 1; transform: scale(1); } 
+        }
+        /* 3. Kado Masuk */
+        @keyframes giftEntrance { 
+            to { opacity: 1; transform: scale(1); } 
+        }
+
+        @keyframes floatCat { 0%, 100% {transform: translateY(0);} 50% {transform: translateY(-8px);} }
+        @keyframes pulse { 0% {transform: scale(1);} 50% {transform: scale(1.05);} 100% {transform: scale(1);} }
+        @keyframes cardPop { 0% {opacity: 0; transform: translate(-50%, -50%) scale(0.5);} 100% {opacity: 1; transform: translate(-50%, -50%) scale(1);} }
+
+        /* RESPONSIF */
+        @media (max-width: 450px) {
+            .scene-wrapper { width: 260px; height: 260px; }
+            .cat-container { width: 100px; right: -50px; bottom: -10px; }
+            .click-text { font-size: 0.9rem; bottom: -30px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="stars"></div>
+
+    <audio id="musik" loop>
+        <source src="song_mut.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="scene-wrapper" id="sceneWrapper">
+        
+        <div class="gift-container" onclick="bukaKado()">
+            <img src="gift_closed.png" id="giftClosed" class="gift-image visible" alt="Kado">
+            <img src="gift_open.png" id="giftOpen" class="gift-image hidden" alt="Kado Buka">
+            <div class="click-text" id="clickText">Sentuh Kadonya ✨</div>
+        </div>
+
+        <div class="cat-container">
+            <img src="cat_smooth.png" class="cat-image" alt="Kucing">
+            <div class="chat-bubble" id="chatBubble">Meow! Ada hadiah spesial! 🎁</div>
+        </div>
+
+    </div>
+
+    <div class="card" id="finalCard">
+        <div class="photo-area">
+            <img src="mutia.jpg" alt="Foto Pacar">
+        </div>
+        <h1>Barakallah Fii Umrik</h1>
+        <p>
+            Untuk kamu yang tercantik,happy milad yah yang ke 26.<br>
+            Makin solehah , selalu dimudahkan urusan dunia akhiratnya ya.<br>
+            Semoga senyummu selalu mekar seperti hari ini. <br>
+            I'm so lucky to have you.<br>
+            Love you, forever! ❤️
+        </p>
+    </div>
+
+    <script>
+        function bukaKado() {
+            const sceneWrapper = document.getElementById('sceneWrapper');
+            const giftClosed = document.getElementById('giftClosed');
+            const giftOpen = document.getElementById('giftOpen');
+            const clickText = document.getElementById('clickText');
+            const chatBubble = document.getElementById('chatBubble');
+            const finalCard = document.getElementById('finalCard');
+            const audio = document.getElementById('musik');
+
+            // 1. Play Musik
+            var playPromise = audio.play();
+            if (playPromise !== undefined) {
+                playPromise.then(_ => {}).catch(error => console.log("Autoplay blocked"));
+            }
+
+            // 2. Sembunyikan Teks & Bubble
+            clickText.style.display = 'none';
+            chatBubble.style.display = 'none';
+
+            // 3. Ganti Gambar Kado
+            giftClosed.classList.remove('visible');
+            giftClosed.classList.add('hidden');
+            
+            giftOpen.classList.remove('hidden');
+            giftOpen.classList.add('visible');
+
+            // 4. Hilangkan SEMUANYA & Munculkan Kartu
+            setTimeout(() => {
+                sceneWrapper.style.opacity = '0';
+                sceneWrapper.style.transform = 'translateY(-50px) scale(0.9)';
+                
+                setTimeout(() => {
+                    sceneWrapper.style.display = 'none'; 
+                    finalCard.style.display = 'block';
+                    finalCard.style.animation = 'cardPop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards';
+                    startFireworks();
+                }, 600); 
+                
+            }, 1200); 
+        }
+
+        function startFireworks() {
+            var duration = 15 * 1000;
+            var animationEnd = Date.now() + duration;
+            var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 9999 };
+
+            function randomInRange(min, max) { return Math.random() * (max - min) + min; }
+
+            var interval = setInterval(function() {
+                var timeLeft = animationEnd - Date.now();
+                if (timeLeft <= 0) return clearInterval(interval);
+
+                var particleCount = 50 * (timeLeft / duration);
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+            }, 250);
+        }
+    </script>
+</body>
+</html>
